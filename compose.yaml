@@ -30,7 +30,8 @@ services:
       start_period: 30s
 
   jenkins:
-    image: jenkins/jenkins:lts-jdk21
+    build: ./jenkins
+    image: flowtrack-jenkins:local
     profiles: ["ci"]
     ports:
       - "127.0.0.1:8080:8080"

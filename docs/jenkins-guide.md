@@ -119,9 +119,70 @@ does not. These file checks verify the workspace, not application functionality.
 If Jenkins cannot find the Jenkinsfile, first check whether that file is pushed
 on the configured branch and whether Script Path matches its filename.
 
-This milestone still uses Build Now. The next milestone adds the execution
-environment for dependency installation and application checks. Source checkout
-does not mean Node or Python are installed on that execution node.
+This milestone still uses Build Now.
+
+## Install dependencies and validate the source
+
+The learner verified that Jenkins and the local checkout reported the same
+commit ID. The next version of Jenkinsfile adds tool checks, backend dependency
+installation, backend syntax/schema validation, and Python syntax/CLI checks.
+
+The original Jenkins image has Git, but has no Node, npm, or Python.
+jenkins/Dockerfile creates our learning image with Node 22 and npm from the
+official Node image, plus Python and OpenSSL installed through apt.
+The FROM ... AS node and COPY --from=node instructions reuse files from a
+separate image stage. This image contains the build tools. FlowTrack source
+still comes from the job's checkout.
+
+For this single-user local lab, steps continue to run on the built-in node.
+Controller configuration and build execution share one container here.
+The controller schedules and records work; an execution agent needs the tools
+to perform it. A dedicated agent is the later way to separate those duties.
+
+From the project root, rebuild and recreate only the learning Jenkins service:
+
+```bash
+docker compose --profile ci up --build -d jenkins
+```
+
+The existing jenkins_home volume retains your login, plugins, and jobs.
+Wait for http://localhost:8080 to return. Then commit and push the changed
+Jenkinsfile, Compose file, and jenkins/Dockerfile on devops-learning and run
+Build Now. Pipeline configuration remains Pipeline script from SCM.
+
+Read each new stage's output:
+
+| Stage | Evidence |
+| --- | --- |
+| Check build tools | Node, npm, and Python versions |
+| Install backend dependencies | npm ci succeeds and generates the Prisma client |
+| Validate backend | Node accepts the JS syntax and Prisma accepts the schema |
+| Validate Python utility | Python compiles the script and its help command runs |
+
+dir('backend') selects the backend directory for nested commands.
+The stage environment supplies a placeholder DATABASE_URL so Prisma can validate
+the schema. Validation does not create tables or connect to a database.
+This pipeline does not supply production credentials.
+
+The Express backend is plain JavaScript. It has no separate compilation/build
+script or test script. Dependency installation generates its Prisma client.
+These stages validate the source and tools; behavioral tests, image packaging,
+and deployment are subsequent milestones.
+
+Verification for this change: the learning image built successfully. The agent
+ran the same install and validation commands as the jenkins user in a temporary
+container using selected source files, then recreated the Jenkins service with
+its existing home volume. Running the updated Jenkinsfile as a job still requires
+pushing this revision and selecting Build Now.
+
+npm ci reported 11 dependency vulnerabilities (1 moderate, 9 high, 1 critical)
+while returning success. This stage does not enforce a vulnerability policy.
+Dependency remediation is separate work and may require application changes.
+
+Troubleshooting: node: not found means the execution node lacks the tools,
+often because the old Jenkins image is still running. Rebuild the service.
+An npm ci error belongs to dependency installation. A Prisma validation error
+belongs to the schema/configuration stage. Start with the failing stage's output.
 
 ## Useful lifecycle commands
 
