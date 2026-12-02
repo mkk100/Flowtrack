@@ -296,8 +296,9 @@ inspect status, start it again, and verify recovery. Leave the database volume i
 Honest experience statement: "In a personal FlowTrack learning project, I used
 curl and shell exit codes, inspected processes, and worked through containerizing
 an Express API with a separate MySQL service in Docker Compose."
-Describe agent-assisted steps as guided work. Jenkins, Python operational
-automation, independent incident diagnosis, and backup restoration remain ahead.
+Describe agent-assisted steps as guided work. The commented Python HTTP probe
+is now implemented with guidance. Running Jenkins jobs, independent incident
+diagnosis, and backup restoration remain ahead.
 
 Current evidence: the agent previously verified the image build, MySQL health,
 local schema creation, and HTTP probe. Data persistence across recreation and

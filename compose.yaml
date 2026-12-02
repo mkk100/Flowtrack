@@ -29,5 +29,14 @@ services:
       retries: 30
       start_period: 30s
 
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    profiles: ["ci"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+
 volumes:
   mysql_data:
+  jenkins_home:
