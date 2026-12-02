@@ -1,5 +1,11 @@
 # AI evaluation
 
+Pre-Python/Jenkins notes were requested as a concise reference. The agent
+checked the current Dockerfile, Compose configuration, health script, and
+progress notes before writing docs/devops-fundamentals.md. The notes distinguish
+previously verified startup checks from pending persistence and user-save
+exercises. No new runtime verification or learner mastery is claimed.
+
 | Problem and context | Suggestion | Validation and risks | Outcome and lesson |
 | --- | --- | --- | --- |
 | Find the timer requests during the repository audit | Search with ripgrep. | The command worked in the agent shell. The learner's zsh reported that the command was missing. | Switched to macOS grep and verified the matches. Check tool availability in the shell where the learner works. |
