@@ -5,8 +5,8 @@
 | Match a timer session by post ID and duration | Understood the concept | Reproduced both true and false with sample work logs. |
 | Inspect command exit codes | Implemented with guidance | Used `echo $?` after curl and reported 0 and 7 for the same route on different ports. |
 | Write a Bash API health check | Implemented with guidance | Wrote the curl calls. The agent adapted them into a single URL-driven script and verified exit codes 0, 22, and 7. |
-| Run a Jenkins pipeline | Not started | Discussed how Jenkins reads the result of a shell step. |
+| Run a Jenkins pipeline | Implemented with guidance | Learner reported completing the manual pipeline success/failure exercise. A source-controlled checkout pipeline is now drafted; its job configuration and execution are pending. |
 | Write a basic Python HTTP probe | Implemented with guidance | At the learner's request, agent completed the commented reference with CLI validation, header latency, socket timeout, optional retries, and exit codes. Verified success, HTTP errors, timeout, retry recovery, invalid arguments, and the local API. Independent explanation remains pending. |
-| Set up local Jenkins | Implemented with guidance | Added an opt-in ci profile with a loopback-only web port and persistent home. Started the controller. Administrator setup and the first pipeline are pending. |
+| Set up local Jenkins | Implemented with guidance | Local controller is running with an opt-in ci profile, loopback web port, and persistent home. Learner reported finishing plugins, administrator setup, and the first pipeline exercise. |
 | Run API and MySQL with Compose | Implemented with guidance | Agent built the API, started Compose, created local tables with Prisma, and verified HTTP success on port 4001. Learner rerun pending. |
 | Explain Dockerfile, networking, and volumes | Not started | Annotated Dockerfile and added docs/docker-guide.md. Explanation and troubleshooting exercises await learner demonstration. |

@@ -82,6 +82,47 @@ dependency installation, real tests, and application builds are the next
 milestone. There is currently no application test script in either package.
 We will not label a syntax check or an echo as an application test.
 
+## Connect the pipeline to FlowTrack
+
+After the first success/failure exercise, switch from a script saved in the
+Jenkins UI to the Jenkinsfile in this repository. This file defines explicit
+checkout and workspace verification stages. Git was verified in the Jenkins
+container. A build identifies its source by printing the full commit ID.
+
+The Jenkinsfile must be committed and pushed to devops-learning before Jenkins
+can load it from GitHub. Local edits are not automatically visible to Jenkins.
+Push the learning branch when you are ready. This step does not change production.
+
+In the job's Configure page:
+
+1. Under Pipeline, select Pipeline script from SCM.
+2. Select Git as the SCM.
+3. Use https://github.com/mkk100/Flowtrack.git as the repository URL.
+   The local remote uses the repository's older DeepWorkSocial name.
+4. Set Branch Specifier to */devops-learning.
+5. Keep Script Path as Jenkinsfile, then save and select Build Now.
+
+For a public repository, leave credentials unset. If Git reports that the
+repository is private, configure read-only repository credentials in Jenkins.
+Do not put a token in the URL or the Jenkinsfile.
+
+Verify Console Output includes Checkout source, the full Git commit ID,
+the workspace confirmation message, and Finished: SUCCESS. Compare that ID
+with the commit you pushed. Jenkins loads the pipeline and checks out code
+from GitHub, not from the open files on your Mac.
+
+checkout scm uses the source-control settings from the job. skipDefaultCheckout
+turns off declarative Pipeline's implicit checkout so the explicit stage does
+the work once. test -f checks whether a file exists and returns nonzero if it
+does not. These file checks verify the workspace, not application functionality.
+
+If Jenkins cannot find the Jenkinsfile, first check whether that file is pushed
+on the configured branch and whether Script Path matches its filename.
+
+This milestone still uses Build Now. The next milestone adds the execution
+environment for dependency installation and application checks. Source checkout
+does not mean Node or Python are installed on that execution node.
+
 ## Useful lifecycle commands
 
 ```bash
