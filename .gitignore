@@ -2,3 +2,10 @@ node_modules
 .next
 .env
 __pycache__/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+*.auto.tfvars
+.tools/
