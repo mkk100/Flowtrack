@@ -72,5 +72,13 @@ pipeline {
                 sh 'python3 scripts/health-check.py --help'
             }
         }
+
+        stage('Test health checker') {
+            steps {
+                // Real HTTP scenarios on a temporary local server.
+                // unittest returns nonzero if an assertion fails.
+                sh 'python3 -m unittest discover -s scripts/tests -v'
+            }
+        }
     }
 }

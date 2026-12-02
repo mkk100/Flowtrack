@@ -195,8 +195,9 @@ This pipeline does not supply production credentials.
 
 The Express backend is plain JavaScript. It has no separate compilation/build
 script or test script. Dependency installation generates its Prisma client.
-These stages validate the source and tools; behavioral tests, image packaging,
-and deployment are subsequent milestones.
+These stages validate the source and tools. The Python behavioral tests below
+are the next check. API behavior tests, image packaging, and deployment are
+subsequent milestones.
 
 Verification for this change: the learning image built successfully. The agent
 ran the same install and validation commands as the jenkins user in a temporary
@@ -212,6 +213,34 @@ Troubleshooting: node: not found means the execution node lacks the tools,
 often because the old Jenkins image is still running. Rebuild the service.
 An npm ci error belongs to dependency installation. A Prisma validation error
 belongs to the schema/configuration stage. Start with the failing stage's output.
+
+## Run behavioral tests
+
+scripts/tests/test_health_check.py tests the real Python CLI against a temporary
+HTTP server on a free loopback port. It uses unittest from the standard library,
+so no additional packages or Jenkins image changes are needed.
+
+```bash
+python3 -m unittest discover -s scripts/tests -v
+```
+
+The five cases verify HTTP success, HTTP failure, a timeout, recovery after a
+temporary HTTP 503, and a missing URL argument. Each test asserts the script's
+exit status and relevant output. These tests do not use the FlowTrack database.
+
+Jenkinsfile runs the same command in Test health checker. A failing assertion
+makes unittest exit nonzero, which fails the Jenkins shell step and build.
+Failures here indicate a problem with the probe or the test environment,
+not evidence that FlowTrack's API failed.
+
+The suite passed on the Mac and in the Jenkins learning image. Push the
+Jenkinsfile and test file to run it in the job. With polling already activated,
+the push should start a build. Otherwise use Build Now.
+
+For a local failure exercise, temporarily change the expected exit code from
+1 to 0 in test_http_error_returns_failure and run the suite. You should see
+FAILED and a nonzero process status. Restore the expected value to 1 afterward.
+This demonstrates how an assertion becomes a CI failure.
 
 ## Useful lifecycle commands
 
