@@ -83,7 +83,7 @@ const Timer: React.FC = () => {
           }
         );
       } catch (error) {
-        console.error("Error submitting deep work log:", error);
+        console.error("Error submitting the deep work log:", error);
       }
     } catch (error) {
       console.error("Error submitting post:", error);
