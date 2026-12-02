@@ -119,7 +119,36 @@ does not. These file checks verify the workspace, not application functionality.
 If Jenkins cannot find the Jenkinsfile, first check whether that file is pushed
 on the configured branch and whether Script Path matches its filename.
 
-This milestone still uses Build Now.
+Use Build Now to load the Jenkinsfile initially. Automatic polling is described below.
+
+## Start builds automatically after a push
+
+The job originally had no automatic trigger. Jenkinsfile now contains:
+
+```groovy
+triggers {
+    pollSCM('* * * * *')
+}
+```
+
+This lab schedule checks the configured Git branch every minute. It starts a
+build only if Jenkins detects a source change. A commit on your Mac must be
+pushed to devops-learning before this Jenkins job can detect it.
+
+Commit and push this Jenkinsfile update, then select Build Now once. Jenkins
+registers the polling schedule when it executes the updated pipeline.
+After that, push a new comment change and allow a minute or two for polling
+and scheduling. Jenkins and Docker Desktop must remain running.
+
+Check the job's Git Polling Log (or Polling Log) if no build starts. Confirm
+it is polling devops-learning, inspect network or credentials errors, and
+compare the latest pushed commit with the last built revision.
+An automatically triggered build should show Started by an SCM change
+in Console Output.
+
+Polling is Jenkins asking GitHub for changes on a schedule. A webhook is
+GitHub notifying Jenkins of an event. This local setup uses polling, so
+GitHub does not need inbound access to the Mac's loopback-only Jenkins port.
 
 ## Install dependencies and validate the source
 

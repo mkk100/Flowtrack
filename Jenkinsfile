@@ -8,6 +8,12 @@ pipeline {
         skipDefaultCheckout(true)
     }
 
+    triggers {
+        // Local lab: check GitHub every minute and build only when SCM changes.
+        // Run Build Now once after pushing this file to register the schedule.
+        pollSCM('* * * * *')
+    }
+
     stages {
         stage('Checkout source') {
             steps {
