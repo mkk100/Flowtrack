@@ -1,0 +1,43 @@
+name: flowtrack-learning
+
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:4001:4000"
+    environment:
+      # These credentials belong only to this isolated learning database.
+      DATABASE_URL: mysql://flowtrack:local_learning_only@db:3306/flowtrack_dev
+      PORT: "4000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: flowtrack_dev
+      MYSQL_USER: flowtrack
+      MYSQL_PASSWORD: local_learning_only
+      MYSQL_ROOT_PASSWORD: local_root_only
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  jenkins:
+    build: ./jenkins
+    image: flowtrack-jenkins:local
+    profiles: ["ci"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+
+volumes:
+  mysql_data:
+  jenkins_home:
